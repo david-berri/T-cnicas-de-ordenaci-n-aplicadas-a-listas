@@ -1,9 +1,9 @@
 public class NodoDoble {
-        int data;
+        Person data;
         NodoDoble prev;
         NodoDoble next;
 
-        public NodoDoble(int data) {
+        public NodoDoble(Person data) {
             this.data = data;
             this.prev = null;
             this.next = null;

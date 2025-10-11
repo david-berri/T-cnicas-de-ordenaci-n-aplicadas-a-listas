@@ -1,7 +1,6 @@
 // Implementación generada por IA para una lista doblemente enlazada
 public class DoublyLinkedList {
     
-
     public NodoDoble head;
     public NodoDoble tail;
 
@@ -12,7 +11,7 @@ public class DoublyLinkedList {
     }
 
     // Insertar al final
-    public void insertarAlFinal(int data) {
+    public void insertarAlFinal(Person data) {
         NodoDoble nuevoNodo = new NodoDoble(data);
         if (head == null) { // lista vacía
             head = tail = nuevoNodo;
@@ -24,7 +23,7 @@ public class DoublyLinkedList {
     }
 
     // Insertar al inicio
-    public void insertarAlInicio(int data) {
+    public void insertarAlInicio(Person data) {
         NodoDoble nuevoNodo = new NodoDoble(data);
         if (head == null) { // lista vacía
             head = tail = nuevoNodo;
@@ -40,7 +39,7 @@ public class DoublyLinkedList {
         NodoDoble actual = head;
 
         while (actual != null) {
-            if (actual.data == data) {
+            if (actual.data.equals(data)) {
                 if (actual == head) {
                     head = actual.next;
                     if (head != null) head.prev = null;
@@ -59,10 +58,10 @@ public class DoublyLinkedList {
     }
 
     // Buscar un valor
-    public boolean buscar(int data) {
+    public boolean buscar(Person data) {
         NodoDoble actual = head;
         while (actual != null) {
-            if (actual.data == data) {
+            if (actual.data.equals(data)) {
                 return true;
             }
             actual = actual.next;
@@ -91,4 +90,5 @@ public class DoublyLinkedList {
         }
         System.out.println();
     }
+
 }

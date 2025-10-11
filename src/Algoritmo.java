@@ -1,62 +1,72 @@
 import java.util.Random;
 
-class Algoritmo {
+public class Algoritmo {
     public static DoublyLinkedList[] partition(DoublyLinkedList lista) {
-        if (lista.head == null) return new DoublyLinkedList[]{new DoublyLinkedList(), new DoublyLinkedList()};
+        if (lista == null || lista.head == null) {
+            return new DoublyLinkedList[]{new DoublyLinkedList(), new DoublyLinkedList(), new DoublyLinkedList()};
+        }
 
-        // Crear dos nuevas listas
-        DoublyLinkedList menoresQuePivote = new DoublyLinkedList();
-        DoublyLinkedList pivoteMayores = new DoublyLinkedList();
+        // Crear tres listas: menores, iguales (para el pivote y duplicados), mayores
+        DoublyLinkedList menores = new DoublyLinkedList();
+        DoublyLinkedList iguales = new DoublyLinkedList();
+        DoublyLinkedList mayores = new DoublyLinkedList();
 
         // Usar el dato del head como pivote
-        int pivote = lista.head.data;
+        Person pivote = lista.head.data;
         NodoDoble actual = lista.head;
-        NodoDoble siguienteNodo = null;
-        // Recorrer y particionar
+
+        // Particionar todos los nodos, incluyendo el pivote
         while (actual != null) {
-            siguienteNodo = actual.next;
-            if (actual.data < pivote) {
-                actual.next = null;
-                actual.prev = null;
-                menoresQuePivote.insertarAlFinal(actual.data);
+            NodoDoble siguiente = actual.next;
+            actual.next = null;
+            actual.prev = null;
+            int comparison = actual.data.compareTo(pivote); /// Implementación de la interfaz comparable
+            if (comparison < 0) {
+                menores.insertarAlFinal(actual.data);
+            } else if (actual.data.equals(pivote)) {
+                iguales.insertarAlFinal(actual.data);
             } else {
-                actual.next = null;
-                actual.prev = null;
-                pivoteMayores.insertarAlFinal(actual.data);
+                mayores.insertarAlFinal(actual.data);
             }
-            actual = siguienteNodo;
+            actual = siguiente;
         }
 
-        // Asegurar que el pivote esté en la segunda lista
-        if (pivoteMayores.head == null) {
-            pivoteMayores.insertarAlFinal(pivote);
-        }
-
-        return new DoublyLinkedList[]{menoresQuePivote, pivoteMayores};
+        return new DoublyLinkedList[]{menores, iguales, mayores};
     }
 
     public static void quicksort(DoublyLinkedList lista) {
-
-        if (lista.head == null || lista.head.next == null) return;
+        if (lista == null || lista.head == null || lista.head.next == null) {
+            return;
+        }
 
         // Particionar la lista
         DoublyLinkedList[] particiones = partition(lista);
-        DoublyLinkedList izquierda = particiones[0];
-        DoublyLinkedList pivoteYMayores = particiones[1];
+        DoublyLinkedList menores = particiones[0];
+        DoublyLinkedList iguales = particiones[1];
+        DoublyLinkedList mayores = particiones[2];
 
-        // Ordenar recursivamente las sublistas
-        quicksort(izquierda);
-        quicksort(pivoteYMayores);
+        // Ordenar recursivamente solo menores y mayores
+        quicksort(menores);
+        quicksort(mayores);
 
-        // Concatenar las listas ordenadas
+        // Limpiar la lista original
         lista.head = null;
         lista.tail = null;
-        NodoDoble actual = izquierda.head;
+
+        // Concatenar: menores + iguales + mayores
+        NodoDoble actual = menores.head;
         while (actual != null) {
             lista.insertarAlFinal(actual.data);
             actual = actual.next;
         }
-        actual = pivoteYMayores.head;
+
+        actual = iguales.head;
+        while (actual != null) {
+            lista.insertarAlFinal(actual.data);
+            actual = actual.next;
+        }
+
+        actual = mayores.head;
         while (actual != null) {
             lista.insertarAlFinal(actual.data);
             actual = actual.next;
@@ -64,26 +74,22 @@ class Algoritmo {
     }
 
     public static void shuffle(DoublyLinkedList lista) {
-        if (lista.head == null || lista.head.next == null) return;
+        if (lista == null || lista.head == null || lista.head.next == null) return;
 
         Random rand = new Random();
         NodoDoble actual = lista.head;
         while (actual != null) {
-            // Seleccionar un índice aleatorio desde el inicio hasta el nodo actual
             int indiceAleatorio = rand.nextInt(getSize(lista));
             NodoDoble nodoAleatorio = getNodeAtIndex(lista, indiceAleatorio);
-
-            // Intercambiar datos
-            int temp = actual.data;
+            Person temp = actual.data;
             actual.data = nodoAleatorio.data;
             nodoAleatorio.data = temp;
-
             actual = actual.next;
         }
     }
 
-    // Método auxiliar para obtener el tamaño de la lista
-    private static int getSize(DoublyLinkedList lista) {
+    public static int getSize(DoublyLinkedList lista) {
+        if (lista == null || lista.head == null) return 0;
         int size = 0;
         NodoDoble actual = lista.head;
         while (actual != null) {
@@ -93,8 +99,8 @@ class Algoritmo {
         return size;
     }
 
-    // Método auxiliar para obtener el nodo en un índice dado
     private static NodoDoble getNodeAtIndex(DoublyLinkedList lista, int index) {
+        if (lista == null || lista.head == null) return null;
         NodoDoble actual = lista.head;
         for (int i = 0; i < index && actual != null; i++) {
             actual = actual.next;
